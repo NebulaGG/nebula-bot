@@ -1,0 +1,48 @@
+{
+  "name": "aurora-azure-bot",
+  "version": "1.0.0",
+  "description": "Bot Discord com integração Azure para gerenciamento de VMs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "azure",
+    "vm",
+    "cloud"
+  ],
+  "author": "Aurora Azure Bot",
+  "license": "MIT",
+  "dependencies": {
+    "@azure/arm-compute": "^21.1.0",
+    "@azure/arm-network": "^33.1.0",
+    "@azure/arm-resources": "^5.2.0",
+    "@azure/identity": "^4.0.1",
+    "@prisma/client": "^5.8.1",
+    "@supabase/supabase-js": "^2.39.3",
+    "axios": "^1.11.0",
+    "canvas": "^3.2.0",
+    "csv-parser": "^3.2.0",
+    "discord.js": "^14.21.0",
+    "dotenv": "^16.3.1",
+    "node-cron": "^3.0.3",
+    "postgres": "^3.4.7",
+    "qr-code-styling": "^1.9.2",
+    "qrcode": "^1.5.4",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "prisma": "^5.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,1 @@
+Adicione seu certificado EFI aqui! Para gerar pagamentos.

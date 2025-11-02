@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  discordId String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relacionamento com discos
+  disks     Disk[]
+  
+  @@map("users")
+}
+
+model Disk {
+  id          String   @id @default(cuid())
+  name        String
+  azureDiskId String?  // ID do disco no Azure
+  userId      String
+  validUntil  DateTime
+  isActive    Boolean  @default(true)
+  vCpus       Int      @default(4)  // Número de vCPUs (4, 8, 16)
+  sizeGB      Int      @default(256) // Tamanho do disco em GB
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relacionamentos
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("disks")
+}
+
+
+
+model MaintenanceLog {
+  id          String   @id @default(cuid())
+  action      String   // "DELETE_VMS", "CLEANUP", etc
+  description String?
+  executedAt  DateTime @default(now())
+  success     Boolean  @default(true)
+  errorMsg    String?
+  
+  @@map("maintenance_logs")
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  planId      String   @unique // ID único do plano (ex: "semanal_t4")
+  name        String   // Nome do plano (ex: "Semanal T4")
+  vmType      String   // Tipo da VM (ex: "Standard_NC4as_T4_v3")
+  price       Float    // Preço do plano
+  description String   // Descrição do plano
+  vCpus       Int      // Número de vCPUs
+  days        Int      // Dias de validade
+  isActive    Boolean  @default(true) // Se o plano está ativo
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("plans")
+}
+
+model Cupom {
+  id          String   @id @default(cuid())
+  usuarioId   String   // ID do usuário no Discord
+  cupom       String   @unique // Código do cupom
+  desconto    Int      @default(10) // Porcentagem de desconto (default 10%)
+  vendas      Int      @default(0) // Quantidade de vendas realizadas
+  valorTotal  Float    @default(0.00) // Valor total gerado pelo cupom
+  criadoEm    DateTime @default(now())
+  
+  @@map("cupons")
+}
+
+model FreeTrial {
+  id          String   @id @default(cuid())
+  discordId   String   @unique // ID do usuário no Discord
+  diskId      String?  // ID do disco criado (pode ser null se ainda não criado)
+  usedAt      DateTime @default(now()) // Quando o free trial foi solicitado
+  expiresAt   DateTime // Quando o free trial expira (30 minutos após criação)
+  isActive    Boolean  @default(true) // Se o free trial está ativo
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relacionamento com VMs do Free Trial
+  vms         FreeTrialVm[]
+  
+  @@map("free_trials")
+}
+
+model FreeTrialVm {
+  id            String   @id @default(cuid())
+  freeTrialId   String   // ID do Free Trial associado
+  azureVmName   String   // Nome da VM no Azure
+  azureVmId     String?  // ID completo da VM no Azure
+  diskId        String?  // ID do disco associado
+  status        String   @default("active") // Status: active, deleting, deleted
+  createdAt     DateTime @default(now())
+  deletedAt     DateTime?
+  
+  // Relacionamentos
+  freeTrial     FreeTrial @relation(fields: [freeTrialId], references: [id], onDelete: Cascade)
+  
+  @@map("freetrial_vms")
+}
